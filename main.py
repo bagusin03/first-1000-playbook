@@ -8,6 +8,7 @@ run produces byte-identical output.
 """
 
 import os
+import sys
 
 ENTRY = (
     "Day 1: your agent lists 120 local businesses with no website or a "
@@ -24,8 +25,29 @@ ENTRY = (
 
 OUTPUT_PATH = "/output/entry.txt"
 
+# Competition gate (RULES.txt): entry must be UTF-8 text of 1-900
+# characters, a single line, and not whitespace only. Validate before
+# writing so an invalid entry never produces a file.
+MAX_CHARS = 900
+
+
+def validate_entry(text: str) -> None:
+    if not text.strip():
+        print("error: ENTRY is empty or whitespace only", file=sys.stderr)
+        sys.exit(1)
+    if "\n" in text or "\r" in text:
+        print("error: ENTRY must be a single line", file=sys.stderr)
+        sys.exit(1)
+    if not 1 <= len(text) <= MAX_CHARS:
+        print(
+            f"error: ENTRY must be 1-{MAX_CHARS} characters, got {len(text)}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
 
 def main() -> None:
+    validate_entry(ENTRY)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(ENTRY)
